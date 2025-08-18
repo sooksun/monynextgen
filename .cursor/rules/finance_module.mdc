@@ -1,0 +1,16 @@
+---
+description: Rules and constraints for the Finance module (accounts payable, payments, financial registers and daily cash reports).
+globs:
+  - "apps/server/src/finance/**"
+alwaysApply: true
+---
+
+The finance module handles invoices, payments, financial registers and daily cash reports.  It interfaces with procurement (for invoices) and planning (for budget status updates).
+
+* **Accounts Payable (AP) Invoices**: An `ap_invoice` references a contract/PO and a vendor.  It stores the invoice number, date, gross amount, VAT, withholding tax and net amount.  When an invoice is created and verified, increase the `accrued` amount in the related project budget.  Prevent duplicate invoices for the same PO.
+* **Payments**: Each `payment` references an `ap_invoice` and contains a payment number, date, method (`cheque` or `transfer`), cheque number, bank account and amount.  When a payment is approved and posted, increase the project’s `paid` amount and update the invoice status to `paid`.  Validate that payment amounts match invoice amounts and that the bank account exists.
+* **Financial Registers**: Use the `money_register` table to record every transaction affecting cash balances.  Registers are categorised by `register_type` (e.g. budget fund, non‑budget fund, deposit fund, documents representing cash, revenue remittance).  Each entry should include the date, money type, description, document type/no., income, expense, balance, deposit references, refund amounts, and notes.  The system must calculate running balances per register type.
+* **Daily Cash Report**: At the end of each day, the system aggregates the balances across all registers and stores the result in `daily_cash_report`.  This report includes opening balance, total income, total expense, ending balance and is used for oversight.
+* **Budget Status Updates**: The module must maintain the budget state in `project_budget`: when a payment is posted, update the `paid` column; when an invoice is recorded, update the `accrued` column; when a PO is signed, update `obligated`; when a PR is approved, update `committed`.  Always ensure that `committed + obligated + accrued + paid ≤ amount_planned`.
+
+Controllers should provide endpoints to create and verify invoices, request and approve payments, record register entries and produce cash reports.  Services must perform validations (e.g. no duplicate cheques, correct tax calculations) and wrap multi‑step updates in database transactions to maintain consistency.

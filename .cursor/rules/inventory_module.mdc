@@ -1,0 +1,15 @@
+---
+description: Rules and constraints for the Inventory module (materials and supplies management).
+globs:
+  - "apps/server/src/inventory/**"
+alwaysApply: true
+---
+
+The inventory module manages stock items, lots and transactions.  It ensures that goods received from procurement are properly recorded and that stock levels are updated when items are issued or adjusted.
+
+* **Inventory Items (`inv_item`)**: Define a master list of items with fields `code`, `name`, `category`, `unit`.  Codes must be unique.  Categories help group similar items (e.g. office supplies, teaching materials).
+* **Lots (`inv_lot`)**: Each lot references an inventory item and a goods receipt item.  It records `qty_received`, `qty_on_hand` and `unit_cost`.  Use FIFO or average costing to compute the unit cost; the choice must be consistent across the system.
+* **Transactions (`inv_txn`)**: Record every movement of inventory.  Transaction types include `receive`, `issue` and `adjust`.  Each transaction must reference the relevant lot or document (e.g. GR, issue request).  Record `qty`, `unit_cost` and timestamps.  Do not allow negative stock; validate that issued quantities do not exceed on‑hand quantities.
+* **Reorder Points**: Optionally define reorder thresholds per item.  When stock falls below the threshold, trigger a notification or list the item in low‑stock reports.
+
+Controllers should expose endpoints to list items, create/update items, record receipts, issue items and adjust inventory.  Services must validate input and update stock levels atomically (use transactions in the database).  When updating inventory after a GR, update `qty_on_hand` and create a `receive` transaction.  When issuing items, create an `issue` transaction and decrement `qty_on_hand` accordingly.

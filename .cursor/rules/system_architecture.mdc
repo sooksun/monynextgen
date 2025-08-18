@@ -1,0 +1,19 @@
+---
+description: High‑level system architecture and technology stack guidelines for the integrated policy‑planning, procurement, inventory and finance system.
+globs:
+  - "**/*.ts"
+  - "**/*.tsx"
+  - "**/*.js"
+alwaysApply: true
+---
+
+The project must follow a consistent architecture:
+
+* **Frontend**: use **Next.js** with the App Router and **Tailwind CSS**.  Do not use older frameworks (e.g. AngularJS) or jQuery.  All client code should reside in `apps/client`.
+* **Backend**: use **NestJS** (Node.js + TypeScript).  Each domain should be encapsulated in its own module (`planning`, `procurement`, `inventory`, `finance`, `auth`) with controllers, services and repositories.  Do not mix business logic across modules.
+* **Database**: use **MySQL 8** with TypeORM or Prisma for migrations and entity mapping.  All monetary values must use `DECIMAL` types, and strings must use `utf8mb4`.
+* **PDF Generation**: use **Puppeteer** to render HTML templates into PDF files.  Embed Thai fonts in templates and store templates in a `templates/` folder.
+* **Security**: implement JWT authentication and role‑based access control.  Only authorised roles may access certain endpoints (e.g. planning officers can edit budget heads; procurement officers can create contracts).  Use guards and interceptors in NestJS to enforce this.
+* **Compliance**: ensure all procurement flows adhere to the Thai **Prime Minister’s Office Regulation on Procurement B.E. 2560** and that financial registers follow the **ระบบควบคุมการเงินของหน่วยงานย่อย พ.ศ. 2544**.  When in doubt, refer back to the context documentation.
+
+When generating code, never deviate from this architecture.  Do not introduce alternative frameworks, languages (e.g. Python, PHP) or databases unless explicitly requested.  Use environment variables for configuration and avoid hardcoding secrets.

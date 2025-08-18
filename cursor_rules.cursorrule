@@ -1,0 +1,40 @@
+# Context for Cursor AI – Integrated Policy, Procurement and Finance System
+
+## Purpose
+
+This file defines the **root context** for Cursor AI.  It provides a high‑level overview of the integrated system and explains how to use the detailed context and rules that live elsewhere in the repository.  The system itself is a full‑stack web application for a Thai school that brings together **policy & planning**, **procurement**, **inventory**, and **finance** into a single platform.  Its purpose is to streamline workflows from strategic planning and budget allocation through purchasing, goods receipt, accounts payable and final payment while maintaining transparency and compliance with Thai regulations.
+
+## How to Use Context and Rules
+
+* This repository contains a `context/` folder with Markdown documents (e.g. `overview.md`, `architecture.md`, `modules.md`, `database-schema.md`, `workflows.md`, `coding-guidelines.md`).  These files capture **intent context** (what the software should do) and **state context** (existing architecture, tables, and workflows).  Use them to inform your understanding of the domain and avoid hallucinations【556499062990429†L84-L103】.
+* Domain‑specific rules are stored in the `.cursor/rules/` directory as `.mdc` files.  Each rule file has a description and list of file globs and applies narrowly to specific parts of the codebase (e.g. `planning_module.mdc` for the planning module).  Cursor automatically applies these rules when generating code that matches the globs【669958596641154†L230-L266】.
+* When generating or modifying code, include only the relevant context.  Supply code references via `@` (e.g. `@/apps/server/src/planning/project.service.ts`) and attach the most pertinent documents from the `context/` folder.  Too little context can lead to hallucinations and inefficiency, while too much irrelevant context dilutes the signal【556499062990429†L130-L145】.
+* If you need to add or update project‑specific coding rules (e.g. naming conventions, architectural constraints), create a new rule file in `.cursor/rules/` rather than adding large sections to this root file.  Each rule should be concise and actionable【669958596641154†L230-L266】.
+
+
+## High‑Level Technology Stack
+
+The application uses **Next.js 14** for the frontend, **NestJS** with **TypeScript** for the backend, and **MySQL 8** as the database.  It uses **Tailwind CSS** for styling, **React Hook Form** and **Zod** for client‑side validation, **TypeORM/Prisma** for database access, and **Puppeteer** for PDF generation.  Services are containerised with **Docker** and secrets are loaded via environment variables.  For a detailed discussion of architecture and technology choices, see `context/architecture.md`.
+
+## Modules Summary
+
+The integrated system is organised into distinct modules: **Policy & Planning**, **Procurement & Contracts**, **Inventory**, **Finance & Registers**, and **User & Security**.  Each module has its own entities and responsibilities.  For example, the planning module manages fiscal years, budget heads and projects; the procurement module handles PRs, contracts and goods receipts; the inventory module maintains stock; the finance module manages invoices, payments and financial registers; and the security module manages users and roles.  For a complete description of entities and responsibilities, refer to `context/modules.md` and the individual `.mdc` rule files in `.cursor/rules/`.
+
+## Coding Guidelines Summary
+
+General coding standards, conventions and best practices are summarised in `context/coding-guidelines.md` and enforced by the rules in `.cursor/rules/coding_standards.mdc`.  These cover project structure, type safety, validation, database migrations, error handling, testing practices, internationalisation, documentation, security and compliance.  Refer to those documents for details and keep them updated when adding new guidelines.  The root rule file does not duplicate these guidelines, only points to where they live.
+
+## Example Tasks
+
+When writing prompts for Cursor AI, clearly describe the intent of your request, provide relevant context from the `context/` folder and reference the appropriate `.mdc` rules.  For example:
+
+- *Planning Module*: “Implement a NestJS service method to submit a project for approval.  Provide the DTO, service logic and repository changes.  Use the budget validation logic described in `planning_module.mdc`.”
+- *Frontend Dashboard*: “Create a Next.js page that lists projects by fiscal year with their budget statuses and provides a form to edit a project using React Hook Form.  Refer to `context/workflows.md` for the expected state transitions.”
+- *Budget Checking*: “Add a method in the procurement service that checks available budget before approving a PR.  Reference the `project_budget` fields defined in `context/database-schema.md` and follow the rules in `procurement_module.mdc`.”
+- *Financial Registers*: “Create a new migration and NestJS service to manage entries in `money_register` with fields defined in `context/database-schema.md`.  Use `finance_module.mdc` for business logic constraints.”
+
+These examples illustrate how to phrase tasks while leveraging existing context and rules.  Adjust them as needed for different modules.
+
+## Usage
+
+Place this `.cursorrule` file at the root of the repository.  Cursor AI will read it automatically to understand the high‑level purpose of the project and how to use context and rules.  Always refer to the documents in `context/` and rule files in `.cursor/rules/` when providing prompts or generating code.  Update this file only when the overall scope or context structure changes; do not embed large code snippets or business logic here.

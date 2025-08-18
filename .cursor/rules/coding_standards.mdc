@@ -1,0 +1,19 @@
+---
+description: General coding standards and best practices for the project (structure, type safety, error handling, testing, security).
+globs:
+  - "**/*.ts"
+  - "**/*.tsx"
+alwaysApply: true
+---
+
+Follow these coding standards across the entire codebase:
+
+* **TypeScript Only**: Write all code in TypeScript and avoid `any`.  Define clear interfaces and types for API inputs/outputs and database entities.
+* **Project Structure**: Keep code organised in a monorepo with separate apps and libraries.  Each domain has its own NestJS module.
+* **Validation**: Use DTOs with class‑validator decorators in the backend and Zod schemas in the frontend.  Validate all incoming data at the boundary.
+* **Error Handling**: Centralise error handling using NestJS exception filters.  Return structured error responses with HTTP codes and messages.  Do not expose internal errors to the client.
+* **Testing**: Adopt a test‑driven development approach.  Write or update tests before implementing features.  Use Jest for unit and integration tests and run tests until they pass【117270093640674†L167-L170】.
+* **Security**: Sanitize user inputs, protect against SQL injection and XSS, implement CSRF protection for state‑changing requests, hash passwords with bcrypt, and store secrets in environment variables.
+* **Documentation**: Document APIs using Swagger and keep the context files up to date.  Provide in‑code comments for complex logic.  When generating code examples, include clear comments for the AI to follow.
+
+These standards ensure that generated code is reliable, maintainable and secure.  When Cursor AI generates code that violates these rules, revise the output accordingly before committing.

@@ -1,0 +1,16 @@
+---
+description: Rules and constraints for the Procurement module (purchase requests, procurement methods, vendors, contracts, goods receipts).
+globs:
+  - "apps/server/src/procurement/**"
+alwaysApply: true
+---
+
+This module handles purchase requests (PR), procurement methods, vendors, contracts (PO) and goods receipts (GR).  To remain compliant with Thai procurement law, follow these rules:
+
+* **Purchase Requisition (PR)**: A PR belongs to a project.  It contains a `pr_no`, `proc_method_id`, `purpose`, `total_request` and `status`.  A PR has multiple `pr_item` entries.  When a PR is submitted, check the project’s available budget (see the planning rule).  If insufficient, return an error and do not create the PR.  A PR transitions through statuses: `draft → budget_check → planning_approved → procurement_processing → awarded/closed`.
+* **Procurement Method**: List permissible methods (e.g. specific method, e‑market, e‑bidding) in the `proc_method` table.  Allow selection based on the total value and applicable regulations.  For example, specific method may only be used below a certain threshold.
+* **Vendor**: Maintain vendor records with required fields (name, tax ID, address, bank account, phone, email).  Validate tax ID format.
+* **Contracts / Purchase Orders (PO)**: A contract/PO references a PR and a vendor.  It has a `po_no`, `contract_no`, `total_amount` and `status` values `draft`, `signed`, `active`, `completed`, `cancelled`.  When a contract is signed, move funds from `committed` to `obligated` in the related `project_budget`.  Prevent over‑obligation.
+* **Goods Receipt (GR)**: A GR references a contract/PO and captures `gr_no`, `gr_date`, `accepted_amount`, `status` values `pending` or `completed`.  Each GR contains line items (`gr_item`).  When a GR is completed, update the inventory (see inventory module) and notify the finance module to create an accounts payable invoice.
+
+Services in this module should enforce procurement rules: check vendor eligibility, ensure that PR line items match contract line items, validate that quantities do not exceed contracted amounts, and attach supporting documents.  Controllers should provide endpoints for creating, approving and querying PRs, vendors, contracts and receipts.  Use NestJS guards to ensure that only authorised users can perform each action (e.g. only procurement officers may create contracts).

@@ -1,0 +1,19 @@
+---
+description: Rules and constraints for the Planning module (fiscal years, budget heads, enrolment, estimates, policies, plans, projects).
+globs:
+  - "apps/server/src/planning/**"
+alwaysApply: true
+---
+
+The planning module manages strategic direction and budgeting.  It must:
+
+* Define **fiscal years** with `start_date`, `end_date` and `status` values `planning`, `approved`, `locked` or `closed`.  Once a fiscal year is locked, budget allocations should not be edited.
+* Maintain **budget heads** with `code`, `name` and `rate_per_student`.  Use the `enrollment` table to calculate estimated amounts: `estimated_amount = carry_over + rate_per_student × total_students`.
+* Record **student enrolment** by level for each fiscal year.  Use this data to compute budget estimates.
+* Store **policies**, **goals**, **indicators**, **plans** and **tasks** as nested entities.  Plans belong to policies; tasks belong to plans.  Each may have KPIs.
+* Create **projects** linked to plans and budget heads.  Each project has a `status` (`draft`, `submitted`, `approved`, `locked`) and may be approved only when budgets are available.
+* Create a **project_budget** record for each project–budget head combination.  This record has fields `amount_planned`, `committed`, `obligated`, `accrued` and `paid`.  It enforces budget availability: `available = amount_planned - committed - obligated - accrued`.  PRs must not exceed available funds.
+
+Controllers in this module should expose endpoints to create and update fiscal years, budget heads, enrolments, policies, plans, tasks, projects and budgets.  Services should perform validation and enforce business rules (e.g. no duplicate budget head codes, no overlapping fiscal years, preventing negative budgets).  Use DTOs with class‑validator decorators for input validation.
+
+When generating migrations, ensure that all tables have foreign keys.  For example, `project_budget.project_id` references `project.id` and `project_budget.head_id` references `budget_head.id`.  Define indexes on `fiscal_year_id` and `project_id` for faster queries.
